@@ -1,0 +1,176 @@
+{
+  "lastUpdated": "2026-12-05T15:56:34.710608",
+  "projects": [
+    {
+      "name": "assessly_quiz_app",
+      "displayName": "AssessLy: Smart Assessment Platform",
+      "description": "A full-stack assessment platform where teachers build, publish, and run live quizzes while students receive immediate results, leaderboards, and performance history. Real-time Socket.IO sessions stay recoverable after a reconnect, with AI tools for question generation and learning insights.",
+      "tech": [
+        "React",
+        "TypeScript",
+        "Node.js",
+        "Express",
+        "Socket.IO",
+        "Prisma"
+      ],
+      "githubUrl": "https://github.com/dhruvtx07/assessly_quiz_app",
+      "githubLabel": "Code",
+      "extraLinks": [
+        {
+          "label": "Live Demo",
+          "url": "https://assessly-dhruvthakur.duckdns.org/",
+          "icon": "external-link"
+        }
+      ],
+      "image": "assets/images/projects/assessly-homepage.png",
+      "logo": null,
+      "icon": "clipboard",
+      "stars": 1,
+      "language": "TypeScript",
+      "updatedAt": "2026-12-04T19:22:44Z",
+      "curated": true
+    },
+    {
+      "name": "preply_frontend",
+      "displayName": "PrepLy: AI Interview Preparation",
+      "description": "An AI-powered workspace that turns a job description and candidate profile into a tailored interview-prep plan. Persistent background jobs, Server-Sent Events, and recovery after reload keep long-running AI generation transparent and reliable.",
+      "tech": [
+        "React",
+        "Vite",
+        "Node.js",
+        "Express",
+        "MariaDB",
+        "Gemini AI"
+      ],
+      "githubUrl": "https://github.com/dhruvtx07/preply_frontend",
+      "githubLabel": "Frontend Code",
+      "extraLinks": [
+        {
+          "label": "Backend Code",
+          "url": "https://github.com/dhruvtx07/preply_backend",
+          "icon": "github"
+        },
+        {
+          "label": "Live Demo",
+          "url": "https://preply-dhruvthakur.duckdns.org/",
+          "icon": "external-link"
+        }
+      ],
+      "image": "assets/images/projects/preply-homepage.png",
+      "logo": null,
+      "icon": "briefcase",
+      "stars": 1,
+      "language": "JavaScript",
+      "updatedAt": "2026-12-04T15:56:50Z",
+      "curated": true
+    },
+    {
+      "name": "auth_service",
+      "displayName": "auth service",
+      "description": "No description yet.",
+      "tech": [
+        "JavaScript"
+      ],
+      "githubUrl": "https://github.com/dhruvtx07/auth_service",
+      "githubLabel": "Code",
+      "extraLinks": [],
+      "image": null,
+      "logo": null,
+      "icon": null,
+      "stars": 1,
+      "language": "JavaScript",
+      "updatedAt": "2026-11-19T16:10:36Z",
+      "curated": false
+    },
+    {
+      "name": "auth_service_frontend",
+      "displayName": "auth service frontend",
+      "description": "No description yet.",
+      "tech": [
+        "JavaScript"
+      ],
+      "githubUrl": "https://github.com/dhruvtx07/auth_service_frontend",
+      "githubLabel": "Code",
+      "extraLinks": [],
+      "image": null,
+      "logo": null,
+      "icon": null,
+      "stars": 1,
+      "language": "JavaScript",
+      "updatedAt": "2026-11-15T16:48:39Z",
+      "curated": false
+    },
+    {
+      "name": "Rate-Limiter-Token-Bucket",
+      "displayName": "Rate Limiter Token Bucket",
+      "description": "Rate-Limiter-Token-Bucket using spring boot - java",
+      "tech": [
+        "Java"
+      ],
+      "githubUrl": "https://github.com/dhruvtx07/Rate-Limiter-Token-Bucket",
+      "githubLabel": "Code",
+      "extraLinks": [],
+      "image": null,
+      "logo": null,
+      "icon": null,
+      "stars": 1,
+      "language": "Java",
+      "updatedAt": "2026-04-19T19:46:28Z",
+      "curated": false
+    },
+    {
+      "name": "QR-Code-Based-Attendance-Management-System",
+      "displayName": "QR Code Based Attendance Management System",
+      "description": "A geofenced QR-based attendance system with three user roles: Admin, Teacher, and Student. Admins manage users, campus settings, and timetables. Teachers take and view attendance. Students mark attendance via QR or geofencing and can view their profile and attendance history.",
+      "tech": [
+        "PHP"
+      ],
+      "githubUrl": "https://github.com/dhruvtx07/QR-Code-Based-Attendance-Management-System",
+      "githubLabel": "Code",
+      "extraLinks": [],
+      "image": null,
+      "logo": null,
+      "icon": null,
+      "stars": 4,
+      "language": "PHP",
+      "updatedAt": "2025-09-21T15:36:28Z",
+      "curated": false
+    },
+    {
+      "name": "Document-Management-System-with-Approval-System",
+      "displayName": "Document Management System with Approval System",
+      "description": "A PHP/MySQL platform for teachers to manage files, assign work, and provide feedback on student submissions. Teachers can organize materials and reject work with a reason. Students can submit and resubmit files. The frontend uses HTML, CSS, and JS with Bootstrap for a responsive user interface.",
+      "tech": [
+        "PHP"
+      ],
+      "githubUrl": "https://github.com/dhruvtx07/Document-Management-System-with-Approval-System",
+      "githubLabel": "Code",
+      "extraLinks": [],
+      "image": null,
+      "logo": null,
+      "icon": null,
+      "stars": 1,
+      "language": "PHP",
+      "updatedAt": "2025-09-21T14:54:17Z",
+      "curated": false
+    },
+    {
+      "name": "Movie-Booking-System",
+      "displayName": "Movie Booking System",
+      "description": "A dynamic movie booking platform with a PHP backend and MySQL database. The frontend uses HTML, CSS, and JS with AJAX and jQuery. Key features include user booking history, email confirmations, and ratings. The platform supports vendors for venue/movie management and provides the admin with detailed analytics.",
+      "tech": [
+        "PHP"
+      ],
+      "githubUrl": "https://github.com/dhruvtx07/Movie-Booking-System",
+      "githubLabel": "Code",
+      "extraLinks": [],
+      "image": null,
+      "logo": null,
+      "icon": null,
+      "stars": 2,
+      "language": "PHP",
+      "updatedAt": "2025-09-21T14:31:55Z",
+      "curated": false
+    }
+  ]
+}

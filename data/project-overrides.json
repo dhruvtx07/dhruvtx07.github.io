@@ -1,0 +1,24 @@
+{
+  "assessly_quiz_app": {
+    "displayName": "AssessLy: Smart Assessment Platform",
+    "description": "A full-stack assessment platform where teachers build, publish, and run live quizzes while students receive immediate results, leaderboards, and performance history. Real-time Socket.IO sessions stay recoverable after a reconnect, with AI tools for question generation and learning insights.",
+    "tech": ["React", "TypeScript", "Node.js", "Express", "Socket.IO", "Prisma"],
+    "image": "assets/images/projects/assessly-homepage.png",
+    "icon": "clipboard",
+    "extraLinks": [
+      { "label": "Live Demo", "url": "https://assessly-dhruvthakur.duckdns.org/", "icon": "external-link" }
+    ]
+  },
+  "preply_frontend": {
+    "displayName": "PrepLy: AI Interview Preparation",
+    "description": "An AI-powered workspace that turns a job description and candidate profile into a tailored interview-prep plan. Persistent background jobs, Server-Sent Events, and recovery after reload keep long-running AI generation transparent and reliable.",
+    "tech": ["React", "Vite", "Node.js", "Express", "MariaDB", "Gemini AI"],
+    "image": "assets/images/projects/preply-homepage.png",
+    "icon": "briefcase",
+    "githubLabel": "Frontend Code",
+    "extraLinks": [
+      { "label": "Backend Code", "url": "https://github.com/dhruvtx07/preply_backend", "icon": "github" },
+      { "label": "Live Demo", "url": "https://preply-dhruvthakur.duckdns.org/", "icon": "external-link" }
+    ]
+  }
+}
