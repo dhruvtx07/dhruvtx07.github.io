@@ -122,7 +122,3 @@ For GitHub Pages:
 1. Push the repository to GitHub.
 2. In **Settings → Pages**, deploy from the default branch and the repository root.
 3. If using a custom domain, replace the value in `CNAME` with that domain before deploying.
-
-## License
-
-This project is available under the [MIT License](LICENSE).
