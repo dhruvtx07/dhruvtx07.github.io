@@ -290,7 +290,7 @@ function renderGitHubStrip(login, avatarUrl, repos, followers, htmlUrl) {
             <i data-feather="github"></i>
             <span class="github-strip-username">${login}</span>
           </div>
-          <p class="github-strip-note">Everything below is sourced straight from GitHub&mdash;${repos} repositories, ${followers} followers, synced nightly.</p>
+          <p class="github-strip-note">Everything below is sourced straight from GitHub&mdash;${repos} repositories, ${followers} followers, synced everyday.</p>
           <a href="${htmlUrl}" target="_blank" rel="noopener noreferrer" class="github-strip-link">
             View full profile <i data-feather="arrow-up-right"></i>
           </a>
