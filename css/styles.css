@@ -855,12 +855,49 @@ button, input, textarea {
     width: 100%;
 }
 
+.github-strip-heatmap,
+.leetcode-strip-heatmap { position: relative; }
+
+.github-heatmap-svg,
+.leetcode-heatmap-svg { position: relative; }
+
 .github-strip-heatmap .github-heatmap,
-.github-strip-heatmap .github-heatmap svg,
+.github-strip-heatmap .github-heatmap-svg svg,
 .leetcode-strip-heatmap .leetcode-heatmap-svg svg {
     display: block;
     width: 100%;
     height: auto;
+}
+
+.github-strip-heatmap .github-heatmap rect[data-date],
+.leetcode-strip-heatmap .leetcode-heatmap rect[data-date] {
+    cursor: pointer;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.github-strip-heatmap .github-heatmap rect[data-date]:hover,
+.leetcode-strip-heatmap .leetcode-heatmap rect[data-date]:hover {
+    stroke: #fff;
+    stroke-width: 1.5;
+    filter: brightness(1.2);
+    transform: scale(1.2);
+}
+
+.heatmap-tooltip {
+    position: absolute;
+    z-index: 5;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-2);
+    color: var(--color-title);
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-mono);
+    font-size: var(--fs-smaller);
+    pointer-events: none;
+    white-space: nowrap;
 }
 
 /*=============================================
@@ -1173,7 +1210,12 @@ button, input, textarea {
     overflow-x: auto;
 }
 
-.leetcode-heatmap-svg > div:last-child { width: 100%; }
+.leetcode-heatmap-graph {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    overflow-x: auto;
+}
 
 .leetcode-heatmap-svg svg { max-width: 100%; height: auto; }
 

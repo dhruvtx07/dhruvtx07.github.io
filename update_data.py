@@ -111,6 +111,12 @@ def update_github_heatmap():
     try:
         response = requests.get(api_url, headers=headers, timeout=30)
         if response.status_code == 200:
+            tooltip_counts = {}
+            for tooltip in re.finditer(r'<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>(.*?)</tool-tip>', response.text, re.S):
+                tooltip_text = re.sub(r'<[^>]+>', '', tooltip.group(2)).strip()
+                count_match = re.search(r'([\d,]+)\s+contributions?\s+on', tooltip_text, re.I)
+                tooltip_counts[tooltip.group(1)] = int(count_match.group(1).replace(',', '')) if count_match else 0
+
             days = []
             for cell in re.findall(r'<td\b[^>]*>', response.text):
                 if 'ContributionCalendar-day' not in cell:
@@ -118,7 +124,9 @@ def update_github_heatmap():
                 date_match = re.search(r'\bdata-date="([0-9]{4}-[0-9]{2}-[0-9]{2})"', cell)
                 level_match = re.search(r'\bdata-level="([0-4])"', cell)
                 if date_match and level_match:
-                    days.append((datetime.date.fromisoformat(date_match.group(1)), int(level_match.group(1))))
+                    id_match = re.search(r'\bid="([^"]+)"', cell)
+                    count = tooltip_counts.get(id_match.group(1), 0) if id_match else 0
+                    days.append((datetime.date.fromisoformat(date_match.group(1)), int(level_match.group(1)), count))
 
             if not days:
                 print('[FAILED] GitHub contribution grid could not be parsed')
@@ -126,7 +134,6 @@ def update_github_heatmap():
 
             days.sort(key=lambda entry: entry[0])
             start_date, end_date = days[0][0], days[-1][0]
-            levels_by_date = dict(days)
             cell_size, gap, label_width = 11, 3, 30
             weeks = ((end_date - start_date).days // 7) + 1
             svg_width = label_width + weeks * (cell_size + gap)
@@ -136,7 +143,7 @@ def update_github_heatmap():
             previous_month = None
 
             cells = []
-            for date, level in days:
+            for date, level, count in days:
                 week = (date - start_date).days // 7
                 weekday = (date.weekday() + 1) % 7  # Sunday starts each column.
                 x = label_width + week * (cell_size + gap)
@@ -147,7 +154,7 @@ def update_github_heatmap():
                 cells.append(
                     f'<rect x="{x}" y="{y}" width="{cell_size}" height="{cell_size}" '
                     f'rx="2" fill="{colors[level]}" data-date="{date.isoformat()}" '
-                    f'data-level="{level}"><title>{date.isoformat()}: contribution level {level}</title></rect>'
+                    f'data-level="{level}" data-count="{count}"></rect>'
                 )
 
             labels = ''.join(

@@ -297,11 +297,78 @@ function renderGitHubStrip(login, avatarUrl, repos, followers, htmlUrl) {
         </div>
       </div>
       <div class="github-strip-heatmap">
-        <img src="./data/github-heatmap.svg?t=${cacheBuster}" alt="GitHub contribution heatmap" class="github-heatmap"/>
+        <div class="github-heatmap-svg" aria-label="GitHub contribution heatmap"></div>
       </div>
     `;
+    loadGitHubHeatmap(el.querySelector('.github-heatmap-svg'), cacheBuster);
     feather.replace();
     if (window.__observeReveal) window.__observeReveal(document.getElementById('projects'));
+}
+
+async function loadGitHubHeatmap(container, cacheBuster) {
+    if (!container) return;
+    try {
+        const response = await fetch(`./data/github-heatmap.svg?t=${cacheBuster}`, { cache: 'no-store' });
+        if (!response.ok) throw new Error('Failed to load GitHub heatmap');
+        container.innerHTML = await response.text();
+        const svg = container.querySelector('svg');
+        if (svg) {
+            svg.classList.add('github-heatmap');
+            enableHeatmapTooltips(container, svg, 'contribution');
+        }
+    } catch (error) {
+        console.error('Error loading GitHub heatmap:', error);
+        container.innerHTML = '<div class="profile-loading">Unable to load GitHub activity.</div>';
+    }
+}
+
+function formatHeatmapDate(dateString) {
+    const [year, month, day] = dateString.split('-').map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric'
+    });
+}
+
+function enableHeatmapTooltips(container, svg, activityLabel) {
+    if (!container || !svg) return;
+    const tooltip = document.createElement('div');
+    tooltip.className = 'heatmap-tooltip';
+    tooltip.hidden = true;
+    container.appendChild(tooltip);
+
+    const positionTooltip = (clientX, clientY) => {
+        const bounds = container.getBoundingClientRect();
+        const offset = 10;
+        let left = clientX - bounds.left + offset;
+        let top = clientY - bounds.top - tooltip.offsetHeight - offset;
+
+        if (left + tooltip.offsetWidth > bounds.width) left = bounds.width - tooltip.offsetWidth;
+        if (top < 0) top = clientY - bounds.top + offset;
+
+        tooltip.style.left = `${Math.max(0, left)}px`;
+        tooltip.style.top = `${top}px`;
+    };
+
+    const showTooltip = (cell, clientX, clientY) => {
+        const count = Number(cell.dataset.count || 0);
+        const label = count === 1 ? activityLabel : `${activityLabel}s`;
+        tooltip.textContent = `${formatHeatmapDate(cell.dataset.date)}: ${count} ${label}`;
+        tooltip.hidden = false;
+        positionTooltip(clientX, clientY);
+    };
+
+    svg.querySelectorAll('rect[data-date]').forEach(cell => {
+        cell.setAttribute('tabindex', '0');
+        cell.setAttribute('role', 'img');
+        cell.addEventListener('pointerenter', event => showTooltip(cell, event.clientX, event.clientY));
+        cell.addEventListener('pointermove', event => positionTooltip(event.clientX, event.clientY));
+        cell.addEventListener('pointerleave', () => { tooltip.hidden = true; });
+        cell.addEventListener('focus', () => {
+            const bounds = cell.getBoundingClientRect();
+            showTooltip(cell, bounds.left + bounds.width / 2, bounds.top);
+        });
+        cell.addEventListener('blur', () => { tooltip.hidden = true; });
+    });
 }
 
 async function loadGitHubData() {
@@ -504,11 +571,7 @@ function renderLeetCodeHeatmap(calendarData) {
         }
         monthLabels = Array.from(monthMap.values()).sort((a, b) => a.x - b.x);
 
-        let svg = `<svg width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}" preserveAspectRatio="xMidYMid meet" style="max-width:100%;height:auto;">`;
-        svg += `<defs><style>
-          .heatmap-cell { transition: all 0.2s ease; cursor: pointer; }
-          .heatmap-cell:hover { stroke: #fff; stroke-width: 1.5; filter: brightness(1.2); }
-        </style></defs>`;
+        let svg = `<svg class="leetcode-heatmap" width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}" preserveAspectRatio="xMidYMid meet" style="max-width:100%;height:auto;">`;
 
         for (let w = 0; w < weeks; w++) {
             for (let d = 0; d < rows; d++) {
@@ -522,6 +585,7 @@ function renderLeetCodeHeatmap(calendarData) {
                 const cellDate = new Date(oneYearAgo);
                 cellDate.setDate(oneYearAgo.getDate() + idx);
                 const dateStr = cellDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const dateKey = `${cellDate.getFullYear()}-${String(cellDate.getMonth() + 1).padStart(2, '0')}-${String(cellDate.getDate()).padStart(2, '0')}`;
 
                 let color = '#161b22';
                 if (count > 0) color = '#9be9a8';
@@ -530,7 +594,7 @@ function renderLeetCodeHeatmap(calendarData) {
                 if (count > 4) color = '#216e39';
 
                 svg += `<rect class="heatmap-cell" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2" fill="${color}"
-                  data-count="${count}" data-date="${dateStr}"><title>${dateStr}: ${count} ${count === 1 ? 'submission' : 'submissions'}</title></rect>`;
+                  data-count="${count}" data-date="${dateKey}"></rect>`;
             }
         }
 
@@ -546,8 +610,10 @@ function renderLeetCodeHeatmap(calendarData) {
           <div style="color:#bbb;font-size:${isMobile ? '0.9rem' : '1.05rem'};margin-bottom:0.5rem;text-align:center;width:100%;">
             <span style="color:#fff;font-size:${isMobile ? '1.1rem' : '1.2rem'};font-weight:700;">${displaySubmissions}</span> submissions in the last year
           </div>
-          <div style="display:flex;justify-content:center;width:100%;overflow-x:auto;">${svg}</div>
+          <div class="leetcode-heatmap-graph">${svg}</div>
         `;
+        const container = heatmapCard.querySelector('.leetcode-heatmap-svg');
+        enableHeatmapTooltips(container, container.querySelector('.leetcode-heatmap'), 'submission');
     } catch (error) {
         console.error('Error rendering LeetCode heatmap:', error);
         const target = heatmapCard.querySelector('.leetcode-heatmap-svg') || heatmapCard;
