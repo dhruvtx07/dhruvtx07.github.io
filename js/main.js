@@ -277,10 +277,10 @@ async function loadProjects() {
 function renderGitHubStrip(login, avatarUrl, repos, followers, htmlUrl) {
     const el = document.getElementById('github-strip');
     if (!el) return;
-    // The heatmap SVG is fetched and recolored for the dark theme at build
-    // time (see update_data.py -> data/github-heatmap.svg) because
-    // ghchart.rshah.org sends no CORS headers, so it can't be fetched and
-    // recolored client-side - only plain <img> loading works cross-origin.
+    // The heatmap SVG is generated from GitHub's public contribution grid at
+    // update time (see update_data.py -> data/github-heatmap.svg). Keeping a
+    // local SVG avoids cross-origin browser requests and preserves the exact
+    // GitHub contribution dates and activity levels in the dark theme.
     const cacheBuster = Date.now();
     el.innerHTML = `
       <div class="github-strip-identity">

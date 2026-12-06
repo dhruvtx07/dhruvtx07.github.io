@@ -7,6 +7,7 @@ import json
 import datetime
 import time
 import os
+import re
 
 def fetch_with_retry(url, max_retries=3, base_delay=5, timeout=30):
     """Fetch data with retry logic for rate limiting"""
@@ -92,31 +93,84 @@ def update_github_data():
         return False
 
 def update_github_heatmap():
-    """Fetch the GitHub contribution heatmap SVG and recolor it for the dark
-    theme server-side.
+    """Build a local dark-theme SVG from GitHub's public contribution grid.
 
-    ghchart.rshah.org doesn't send CORS headers, so the browser can't
-    `fetch()` its SVG text to recolor it client-side (only `<img>` works
-    cross-origin without CORS, and CSS can never reach inside an
-    externally-referenced <img>). Fetching and recoloring it here, then
-    serving it same-origin as a static file, sidesteps both problems.
+    GitHub's public /users/<username>/contributions endpoint is the same
+    source used by the profile contribution graph. The browser cannot safely
+    fetch and restyle this cross-origin markup, so the scheduled updater
+    retrieves it server-side and writes a same-origin SVG for the portfolio.
     """
     print('\n=== Updating GitHub Contribution Heatmap ===')
     username = 'dhruvtx07'
-    api_url = f'https://ghchart.rshah.org/26a641/{username}'
+    api_url = f'https://github.com/users/{username}/contributions'
+    headers = {
+        'User-Agent': 'portfolio-data-updater',
+        'X-Requested-With': 'XMLHttpRequest',
+    }
 
     try:
-        response = requests.get(api_url, timeout=30)
+        response = requests.get(api_url, headers=headers, timeout=30)
         if response.status_code == 200:
-            svg_text = response.text
-            svg_text = svg_text.replace('fill:#EEEEEE', 'fill:#161b22')
-            svg_text = svg_text.replace('fill:#767676', 'fill:#6e7180')
+            days = []
+            for cell in re.findall(r'<td\b[^>]*>', response.text):
+                if 'ContributionCalendar-day' not in cell:
+                    continue
+                date_match = re.search(r'\bdata-date="([0-9]{4}-[0-9]{2}-[0-9]{2})"', cell)
+                level_match = re.search(r'\bdata-level="([0-4])"', cell)
+                if date_match and level_match:
+                    days.append((datetime.date.fromisoformat(date_match.group(1)), int(level_match.group(1))))
+
+            if not days:
+                print('[FAILED] GitHub contribution grid could not be parsed')
+                return False
+
+            days.sort(key=lambda entry: entry[0])
+            start_date, end_date = days[0][0], days[-1][0]
+            levels_by_date = dict(days)
+            cell_size, gap, label_width = 11, 3, 30
+            weeks = ((end_date - start_date).days // 7) + 1
+            svg_width = label_width + weeks * (cell_size + gap)
+            svg_height = 24 + 7 * (cell_size + gap)
+            colors = ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353']
+            month_labels = []
+            previous_month = None
+
+            cells = []
+            for date, level in days:
+                week = (date - start_date).days // 7
+                weekday = (date.weekday() + 1) % 7  # Sunday starts each column.
+                x = label_width + week * (cell_size + gap)
+                y = 20 + weekday * (cell_size + gap)
+                if date.month != previous_month and date.day <= 7:
+                    month_labels.append((x, date.strftime('%b')))
+                    previous_month = date.month
+                cells.append(
+                    f'<rect x="{x}" y="{y}" width="{cell_size}" height="{cell_size}" '
+                    f'rx="2" fill="{colors[level]}" data-date="{date.isoformat()}" '
+                    f'data-level="{level}"><title>{date.isoformat()}: contribution level {level}</title></rect>'
+                )
+
+            labels = ''.join(
+                f'<text x="{x}" y="11" font-size="9" fill="#8b949e">{month}</text>'
+                for x, month in month_labels
+            )
+            day_labels = (
+                '<text x="0" y="38" font-size="9" fill="#8b949e">Mon</text>'
+                '<text x="0" y="66" font-size="9" fill="#8b949e">Wed</text>'
+                '<text x="0" y="94" font-size="9" fill="#8b949e">Fri</text>'
+            )
+            svg_text = (
+                f'<svg xmlns="http://www.w3.org/2000/svg" width="{svg_width}" height="{svg_height}" '
+                f'viewBox="0 0 {svg_width} {svg_height}" role="img" '
+                f'aria-label="GitHub contributions from {start_date.isoformat()} to {end_date.isoformat()}">'
+                f'{labels}{day_labels}{"".join(cells)}</svg>'
+            )
 
             os.makedirs('data', exist_ok=True)
             with open('data/github-heatmap.svg', 'w', encoding='utf-8') as f:
                 f.write(svg_text)
 
-            print('[SUCCESS] GitHub heatmap updated successfully')
+            print(f'[SUCCESS] GitHub heatmap updated successfully ({len(days)} days, {start_date} to {end_date})')
             return True
         else:
             print(f'[FAILED] Failed to fetch GitHub heatmap: {response.status_code}')
