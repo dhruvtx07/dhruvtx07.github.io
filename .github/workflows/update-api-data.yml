@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   update-data:
@@ -54,3 +56,32 @@ jobs:
           git push origin main
           echo "Successfully updated and pushed API data"
         fi
+
+  deploy-pages:
+    name: Deploy refreshed portfolio
+    needs: update-data
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+    - name: Checkout latest main branch
+      uses: actions/checkout@v4
+      with:
+        ref: main
+
+    - name: Configure Pages
+      uses: actions/configure-pages@v5
+
+    - name: Upload refreshed static site
+      uses: actions/upload-pages-artifact@v4
+      with:
+        path: '.'
+
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
