@@ -512,30 +512,31 @@ function renderLeetCodeHeatmap(calendarData) {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
 
-        const oneYearAgo = new Date(today);
-        oneYearAgo.setDate(oneYearAgo.getDate() - 364);
-        oneYearAgo.setHours(0, 0, 0, 0);
+        const rollingStart = new Date(today);
+        rollingStart.setDate(rollingStart.getDate() - 364);
 
-        const daysDiff = Math.floor((today - oneYearAgo) / 86400000) + 1;
-        const weeks = Math.ceil(daysDiff / 7);
-        const days = weeks * rows;
+        // Begin on Sunday, matching GitHub's contribution-calendar columns,
+        // but render no cells after today. The prior 53 × 7 grid generated
+        // six fictional future dates at the end of the chart.
+        const gridStart = new Date(rollingStart);
+        gridStart.setDate(gridStart.getDate() - gridStart.getDay());
+        const visibleDays = Math.floor((today - gridStart) / 86400000) + 1;
+        const weeks = Math.ceil(visibleDays / rows);
 
         const isMobile = window.innerWidth < 768;
         const isTablet = window.innerWidth >= 768 && window.innerWidth < 1024;
         const cell = isMobile ? 8 : isTablet ? 9 : 11;
         const gap = isMobile ? 1.5 : 2;
 
-        let activity = Array(days).fill(0);
+        const activityByDate = new Map();
         let totalSubmissions = 0;
 
         for (const ts in calendarData) {
             const day = new Date(parseInt(ts, 10) * 1000);
             day.setHours(0, 0, 0, 0);
-            const diff = Math.floor((day - oneYearAgo) / 86400000);
-            if (diff >= 0 && diff < days) {
-                activity[diff] = calendarData[ts];
-                totalSubmissions += calendarData[ts];
-            }
+            const dateKey = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+            if (day >= rollingStart && day <= today) totalSubmissions += calendarData[ts];
+            if (day >= gridStart && day <= today) activityByDate.set(dateKey, calendarData[ts]);
         }
 
         const svgWidth = weeks * (cell + gap);
@@ -546,8 +547,8 @@ function renderLeetCodeHeatmap(calendarData) {
         let lastSeenMonth = null;
 
         for (let w = 0; w < weeks; w++) {
-            const weekDate = new Date(oneYearAgo);
-            weekDate.setDate(oneYearAgo.getDate() + w * rows);
+            const weekDate = new Date(gridStart);
+            weekDate.setDate(gridStart.getDate() + w * rows);
             const month = weekDate.toLocaleString('default', { month: 'short' });
             if (month !== lastSeenMonth || w === 0) {
                 monthPositions.set(month, w * (cell + gap));
@@ -576,22 +577,20 @@ function renderLeetCodeHeatmap(calendarData) {
         for (let w = 0; w < weeks; w++) {
             for (let d = 0; d < rows; d++) {
                 const idx = w * rows + d;
-                if (idx >= activity.length) continue;
+                if (idx >= visibleDays) continue;
 
                 const x = w * (cell + gap);
                 const y = d * (cell + gap) + (isMobile ? 14 : 12);
-                const count = activity[idx];
-
-                const cellDate = new Date(oneYearAgo);
-                cellDate.setDate(oneYearAgo.getDate() + idx);
-                const dateStr = cellDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const cellDate = new Date(gridStart);
+                cellDate.setDate(gridStart.getDate() + idx);
                 const dateKey = `${cellDate.getFullYear()}-${String(cellDate.getMonth() + 1).padStart(2, '0')}-${String(cellDate.getDate()).padStart(2, '0')}`;
+                const count = activityByDate.get(dateKey) || 0;
 
                 let color = '#161b22';
-                if (count > 0) color = '#9be9a8';
-                if (count > 1) color = '#40c463';
-                if (count > 2) color = '#30a14e';
-                if (count > 4) color = '#216e39';
+                if (count > 0) color = '#0e4429';
+                if (count > 2) color = '#006d32';
+                if (count > 5) color = '#26a641';
+                if (count > 10) color = '#39d353';
 
                 svg += `<rect class="heatmap-cell" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2" fill="${color}"
                   data-count="${count}" data-date="${dateKey}"></rect>`;
