@@ -3,7 +3,7 @@ name: Update API Data
 on:
   schedule:
     # Run daily at 2:00 AM UTC
-    - cron: '0 2 * * *'
+     - cron: '0 2,8,14,20 * * *'
   workflow_dispatch: # Allow manual triggering
 
 permissions:
