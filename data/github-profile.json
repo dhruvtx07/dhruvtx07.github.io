@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-15T05:25:49.723468",
+  "lastUpdated": "2026-12-15T10:06:17.186211",
   "data": {
     "login": "dhruvtx07",
     "id": 165174647,
@@ -104,13 +104,13 @@
         "deployments_url": "https://api.github.com/repos/dhruvtx07/dhruvtx07.github.io/deployments",
         "created_at": "2026-12-05T11:13:08Z",
         "updated_at": "2026-12-09T09:17:35Z",
-        "pushed_at": "2026-12-14T23:25:56Z",
+        "pushed_at": "2026-12-15T05:25:51Z",
         "git_url": "git://github.com/dhruvtx07/dhruvtx07.github.io.git",
         "ssh_url": "git@github.com:dhruvtx07/dhruvtx07.github.io.git",
         "clone_url": "https://github.com/dhruvtx07/dhruvtx07.github.io.git",
         "svn_url": "https://github.com/dhruvtx07/dhruvtx07.github.io",
         "homepage": null,
-        "size": 2021,
+        "size": 1847,
         "stargazers_count": 1,
         "watchers_count": 1,
         "language": "CSS",
