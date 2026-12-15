@@ -1,9 +1,9 @@
 {
-  "lastUpdated": "2026-12-15T11:25:56.516139",
+  "lastUpdated": "2026-12-15T17:25:52.066295",
   "username": "dhruvtx07",
   "ranking": 430733,
   "totalSolved": 344,
-  "totalQuestions": 4142,
+  "totalQuestions": 4143,
   "easySolved": 106,
   "easyTotal": 980,
   "easyPercentage": 10.8,
@@ -11,7 +11,7 @@
   "mediumTotal": 2162,
   "mediumPercentage": 9.3,
   "hardSolved": 38,
-  "hardTotal": 1000,
+  "hardTotal": 1001,
   "hardPercentage": 3.8,
   "contest": {
     "attendedContestsCount": null,
